@@ -1,0 +1,172 @@
+import streamlit as st
+import pandas as pd
+from datetime import date
+
+st.set_page_config(
+    page_title="Historial Clínico",
+    page_icon="🩺",
+    layout="wide"
+)
+
+# ------------------------------
+# DATOS DE EJEMPLO
+# ------------------------------
+
+paciente = {
+    "Nombre": "Juan Pérez",
+    "Edad": 34,
+    "DNI": "12345678",
+    "Sexo": "Masculino",
+    "Tipo de sangre": "O+",
+    "Alergias": "Penicilina",
+    "Contacto de emergencia": "María Pérez - 999 888 777"
+}
+
+consultas = pd.DataFrame({
+    "Fecha": ["2024-01-15", "2024-04-20", "2024-09-10"],
+    "Especialidad": ["Medicina General", "Cardiología", "Dermatología"],
+    "Médico": ["Dr. López", "Dra. Ramírez", "Dr. Torres"],
+    "Diagnóstico": ["Gripe común", "Presión alta", "Dermatitis"],
+    "Tratamiento": [
+        "Reposo e hidratación",
+        "Control de presión y dieta baja en sal",
+        "Crema tópica por 7 días"
+    ]
+})
+
+medicamentos = pd.DataFrame({
+    "Medicamento": ["Paracetamol", "Losartán", "Loratadina"],
+    "Dosis": ["500 mg", "50 mg", "10 mg"],
+    "Frecuencia": ["Cada 8 horas", "Una vez al día", "Una vez al día"],
+    "Estado": ["Finalizado", "Activo", "Activo"]
+})
+
+examenes = pd.DataFrame({
+    "Fecha": ["2024-02-01", "2024-05-12"],
+    "Examen": ["Hemograma completo", "Electrocardiograma"],
+    "Resultado": ["Normal", "Ritmo cardíaco regular"],
+    "Observaciones": ["Sin alteraciones", "Control anual recomendado"]
+})
+
+# ------------------------------
+# INTERFAZ
+# ------------------------------
+
+st.title("🩺 Sistema de Visualización de Historial Clínico")
+st.write("Aplicación web simple para consultar información clínica de un paciente.")
+
+st.sidebar.title("Menú")
+opcion = st.sidebar.radio(
+    "Selecciona una sección:",
+    [
+        "Datos del paciente",
+        "Consultas médicas",
+        "Medicamentos",
+        "Exámenes médicos",
+        "Agregar nueva consulta"
+    ]
+)
+
+# ------------------------------
+# DATOS DEL PACIENTE
+# ------------------------------
+
+if opcion == "Datos del paciente":
+    st.header("👤 Datos del Paciente")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.info(f"**Nombre:** {paciente['Nombre']}")
+        st.info(f"**Edad:** {paciente['Edad']}")
+        st.info(f"**DNI:** {paciente['DNI']}")
+        st.info(f"**Sexo:** {paciente['Sexo']}")
+
+    with col2:
+        st.warning(f"**Tipo de sangre:** {paciente['Tipo de sangre']}")
+        st.error(f"**Alergias:** {paciente['Alergias']}")
+        st.success(f"**Contacto de emergencia:** {paciente['Contacto de emergencia']}")
+
+# ------------------------------
+# CONSULTAS MÉDICAS
+# ------------------------------
+
+elif opcion == "Consultas médicas":
+    st.header("📋 Consultas Médicas")
+
+    especialidad = st.selectbox(
+        "Filtrar por especialidad:",
+        ["Todas"] + list(consultas["Especialidad"].unique())
+    )
+
+    if especialidad != "Todas":
+        data = consultas[consultas["Especialidad"] == especialidad]
+    else:
+        data = consultas
+
+    st.dataframe(data, use_container_width=True)
+
+# ------------------------------
+# MEDICAMENTOS
+# ------------------------------
+
+elif opcion == "Medicamentos":
+    st.header("💊 Medicamentos")
+
+    estado = st.selectbox(
+        "Filtrar por estado:",
+        ["Todos", "Activo", "Finalizado"]
+    )
+
+    if estado != "Todos":
+        data = medicamentos[medicamentos["Estado"] == estado]
+    else:
+        data = medicamentos
+
+    st.dataframe(data, use_container_width=True)
+
+# ------------------------------
+# EXÁMENES MÉDICOS
+# ------------------------------
+
+elif opcion == "Exámenes médicos":
+    st.header("🧪 Exámenes Médicos")
+    st.dataframe(examenes, use_container_width=True)
+
+# ------------------------------
+# AGREGAR CONSULTA
+# ------------------------------
+
+elif opcion == "Agregar nueva consulta":
+    st.header("➕ Agregar Nueva Consulta")
+
+    with st.form("form_consulta"):
+        fecha = st.date_input("Fecha de consulta", date.today())
+        especialidad = st.text_input("Especialidad")
+        medico = st.text_input("Nombre del médico")
+        diagnostico = st.text_area("Diagnóstico")
+        tratamiento = st.text_area("Tratamiento")
+
+        enviar = st.form_submit_button("Guardar consulta")
+
+        if enviar:
+            if especialidad and medico and diagnostico and tratamiento:
+                nueva_consulta = {
+                    "Fecha": fecha,
+                    "Especialidad": especialidad,
+                    "Médico": medico,
+                    "Diagnóstico": diagnostico,
+                    "Tratamiento": tratamiento
+                }
+
+                st.success("Consulta registrada correctamente.")
+                st.json(nueva_consulta)
+            else:
+                st.error("Completa todos los campos antes de guardar.")
+
+# ------------------------------
+# PIE DE PÁGINA
+# ------------------------------
+
+st.divider()
+st.caption("Proyecto académico - Aplicación web con Streamlit")
